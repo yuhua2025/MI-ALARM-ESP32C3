@@ -7,7 +7,7 @@
   <meta name="description" content="自制 ESP32-C3 小米闹钟复刻版：四位七段显示、DS1302 走时、5 组闹钟、整点报时与网页配网。插上 USB，用浏览器一键烧录固件。">
   <meta name="theme-color" content="#f5f5f7">
   <meta property="og:title" content="小米闹钟 · ESP32-C3 固件在线烧录">
-  <meta property="og:description" content="浏览器直接烧录，无需安装 esptool。固件 v3.15。">
+  <meta property="og:description" content="浏览器直接烧录，无需安装 esptool。固件 v5.5，DS1302(CR2032) 为主时间源开机即显、WiFi 只校对时间，7 种 8 秒 WAV 采样铃声含布谷鸟整点报时 + 氛围灯彩虹彩条 + Wi-Fi 信号强度显示 + NTP 校时交叉确认 + 主键双击切 12·24H、长按 8 秒配网。">
   <meta property="og:image" content="assets/img/hero-clock.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -52,9 +52,9 @@
           <a class="btn btn-ghost" href="#hardware">查看硬件细节</a>
         </div>
         <div class="hero-stats">
-          <div><b>v3.15</b><span>当前固件</span></div>
+          <div><b>v5.5</b><span>当前固件</span></div>
           <div><b>5 组</b><span>独立闹钟</span></div>
-          <div><b>4 种</b><span>可选铃声</span></div>
+          <div><b>6 种</b><span>可选铃声</span></div>
           <div><b>7 级</b><span>屏幕亮度</span></div>
         </div>
       </div>
@@ -85,7 +85,7 @@
         <div class="flash-top">
           <div>
             <h3>选择固件</h3>
-            <p class="muted">当前发布版本 v3.15 · 2026-11-08</p>
+            <p class="muted">当前发布版本 v5.5 · 2026-12-02</p>
           </div>
           <span class="status-pill">已实测可用</span>
         </div>
@@ -131,8 +131,8 @@
               <span>会清空 WiFi 与设置</span>
             </div>
             <div class="fw-sha">
-              <code title="a605cce8f94997f26b42567856617b5c48a5467286aee87083e1136c7b34a71b">SHA-256 a605cce8…34a71b</code>
-              <button type="button" class="copy" data-copy="a605cce8f94997f26b42567856617b5c48a5467286aee87083e1136c7b34a71b">复制</button>
+              <code title="2d0223cfa894180d98c2668f16bbf113e3cd20b19c464c3fadcf4c3fd0ab7fcd">SHA-256 2d0223cf…7fcd</code>
+              <button type="button" class="copy" data-copy="2d0223cfa894180d98c2668f16bbf113e3cd20b19c464c3fadcf4c3fd0ab7fcd">复制</button>
             </div>
           </label>
 
@@ -146,13 +146,13 @@
             </div>
             <p>只更新应用程序，写入 0x10000。要求设备已烧过本固件，升级后保留全部设置。</p>
             <div class="fw-meta">
-              <span>1.03 MB</span>
+              <span>1.07 MB</span>
               <span>偏移 0x10000</span>
               <span>保留 WiFi 与设置</span>
             </div>
             <div class="fw-sha">
-              <code title="4a7124d925ce88eba91167f27d7a9d3285b565a6c5a2ca7427cdf7c1724123f5">SHA-256 4a7124d9…4123f5</code>
-              <button type="button" class="copy" data-copy="4a7124d925ce88eba91167f27d7a9d3285b565a6c5a2ca7427cdf7c1724123f5">复制</button>
+              <code title="8966f59ee8491ac2c10d7d69b6fd500ed030f44836c71de4a75290eb47cb14a9">SHA-256 8966f59e…cb14</code>
+              <button type="button" class="copy" data-copy="8966f59ee8491ac2c10d7d69b6fd500ed030f44836c71de4a75290eb47cb14a9">复制</button>
             </div>
           </label>
         </div>
@@ -198,7 +198,7 @@
           <img src="assets/img/pcb-3d.png" alt="ESP32-C3 闹钟 PCB 3D 渲染" width="1600" height="983" loading="lazy">
           <figcaption>
             <b>PCB 3D 渲染</b>
-            <span>ESP32-C3 · TM1652 灯板 · DS1302 · PAM8403</span>
+            <span>ESP32-C3 · TM1652 灯板 · DS1302 · NS4168</span>
           </figcaption>
         </figure>
 
@@ -214,7 +214,7 @@
           <img src="assets/img/web-ui.jpg" alt="手机浏览器中的闹钟设置页" width="800" height="2407" loading="lazy">
           <figcaption>
             <b>网页设置页</b>
-            <span>亮度、夜间调暗、闹钟、铃声与校时</span>
+            <span>亮度、夜间调暗、闹钟、铃声、氛围灯彩条取色与校时</span>
           </figcaption>
         </figure>
 
@@ -289,8 +289,8 @@
               <circle cx="16.5" cy="16.5" r="2.5"/>
             </svg>
           </div>
-          <h3>四种可选铃声</h3>
-          <p>上行三音、广播报时、电子急促与木琴。闹钟和整点报时分开选择，音量 1~10 档。</p>
+          <h3>六种采样铃声</h3>
+          <p>晨曦、雷达、木琴、广播、信号、渐强，均为完整 8 秒的离线合成 WAV 采样（带混响与自然包络）。闹钟和整点报时分开选择，音量 1~10 档。</p>
         </article>
 
         <article class="feature reveal">
@@ -312,7 +312,7 @@
       <div class="section-head reveal">
         <span class="kicker">Hardware</span>
         <h2>硬件一览</h2>
-        <p>ESP32-C3 主控搭配 TM1652 灯板、DS1302 时钟与 PAM8403 功放，全部元件手工焊接。</p>
+        <p>ESP32-C3 主控搭配 TM1652 灯板、DS1302 时钟、NS4168 数字功放与双 WS2812B 状态灯，全部元件手工焊接。</p>
       </div>
 
       <div class="hardware-grid">
@@ -326,16 +326,18 @@
             <div class="spec-row"><span>主控</span><span>ESP32-C3 · RISC-V · Wi-Fi 2.4G + BLE 5</span></div>
             <div class="spec-row"><span>显示</span><span>TM1652 四位七段 LED + 图标</span></div>
             <div class="spec-row"><span>走时</span><span>DS1302Z + CR2032 后备电池</span></div>
-            <div class="spec-row"><span>音频</span><span>PAM8403 + 4Ω 3W 喇叭</span></div>
+            <div class="spec-row"><span>音频</span><span>NS4168 I2S 数字功放 + 4Ω 喇叭</span></div>
+            <div class="spec-row"><span>状态灯</span><span>2 × WS2812B（GPIO2 串联）</span></div>
             <div class="spec-row"><span>接口</span><span>USB-C（原生 USB CDC）</span></div>
             <div class="spec-row"><span>存储</span><span>4 MB Flash · NVS 保存设置</span></div>
-            <div class="spec-row"><span>按键</span><span>主键 GPIO2 · 副键 GPIO10 · BOOT GPIO9</span></div>
+            <div class="spec-row"><span>按键</span><span>主键 GPIO9(BOOT) · 副键 GPIO10</span></div>
           </div>
           <div class="pin-chips">
             <span><b>RTC</b> 4 / 5 / 7</span>
             <span><b>TM1652</b> 6</span>
-            <span><b>音频</b> 8</span>
-            <span><b>按键</b> 2 / 10</span>
+            <span><b>I2S</b> 3 / 8 / 21</span>
+            <span><b>RGB</b> 2</span>
+            <span><b>按键</b> 9 / 10</span>
             <span><b>USB</b> 18 / 19</span>
           </div>
         </div>
@@ -424,7 +426,7 @@
       XiaoMiClock
     </a>
     <div class="footer-meta">
-      <span>固件 v3.15</span>
+      <span>固件 v5.5</span>
       <span>ESP32-C3 · 4 MB</span>
       <span>Made by Dayu</span>
       <span>基于 esp-web-tools</span>

@@ -9,7 +9,7 @@
 
   var hintText = {
     full: '<b>完整固件</b> · 4.0 MB · 0x0',
-    app: '<b>应用固件</b> · 1.03 MB · 0x10000'
+    app: '<b>应用固件</b> · 1.07 MB · 0x10000'
   };
 
   function selectFirmware(card) {
